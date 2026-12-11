@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>うみのひみつ！未利用魚（みりようぎょ）◯✕クイズ</title>
+    <!-- Tailwind CSSの読み込み -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (丸ゴシック体で小学生にも読みやすく) -->
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background: linear-gradient(180deg, #e0f7fa 0%, #80deea 50%, #26c6da 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 泡のアニメーション */
+        .bubble {
+            position: fixed;
+            bottom: -50px;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise 10s infinite ease-in;
+            z-index: 0;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* 魚がゆらゆら泳ぐアニメーション */
+        @keyframes swim {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+        .animate-swim {
+            animation: swim 3s ease-in-out infinite;
+        }
+
+        /* ボタンの押し心地 */
+        .btn-push {
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-push:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* 結果表示のポップアップアニメーション */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 relative text-slate-800">
+
+    <!-- 背景の泡コンテナ -->
+    <div id="bubbles-container"></div>
+
+    <!-- メインアプリコンテナ -->
+    <main class="w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-6 sm:p-10 z-10 border-4 border-cyan-500 relative">
+        
+        <!-- ヘッダー（常に表示） -->
+        <header class="text-center mb-6">
+            <div class="inline-block bg-cyan-100 text-cyan-800 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-2 border border-cyan-300">
+                🌊 海の環境（かんきょう）と食育（しょくいく）クイズ 🐟
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black text-cyan-700 tracking-wide">
+                知ってるかな？<br class="sm:hidden">「<ruby>未利用魚<rt>みりようぎょ</rt></ruby>」◯✕クイズ
+            </h1>
+        </header>
+
+        <!-- 1. スタート画面 -->
+        <section id="start-screen" class="text-center space-y-6">
+            <div class="flex justify-center my-4">
+                <!-- かわいい魚のSVGイラスト -->
+                <svg class="w-36 h-36 animate-swim" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M150 80C150 110 115 130 75 130C35 130 15 100 15 80C15 60 35 30 75 30C115 30 150 50 150 80Z" fill="#38BDF8"/>
+                    <path d="M145 80L185 45V115L145 80Z" fill="#0284C7"/>
+                    <path d="M75 30L95 10L110 35Z" fill="#0284C7"/>
+                    <path d="M75 130L90 148L105 126Z" fill="#0284C7"/>
+                    <circle cx="45" cy="70" r="10" fill="white"/>
+                    <circle cx="42" cy="70" r="5" fill="#0F172A"/>
+                    <circle cx="40" cy="68" r="2" fill="white"/>
+                    <path d="M30 92C38 98 48 98 55 92" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M85 65C95 75 95 85 85 95" stroke="#BAE6FD" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M105 60C115 75 115 85 105 100" stroke="#BAE6FD" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="bg-sky-50 p-5 rounded-2xl border-2 border-sky-200 text-left space-y-2 text-base sm:text-lg leading-relaxed">
+                <p>海でとれた魚の中には、みんなが食べずにすてられてしまう<strong class="text-orange-600">「未利用魚（みりようぎょ）・不利用魚（ふりようぎょ）」</strong>がいるよ！</p>
+                <p>どうして食べられないのかな？どうすれば魚たちをすくえるのかな？</p>
+                <p class="font-bold text-cyan-800 text-center pt-2">ぜんぶで10問！キミは何問せいかいできるかな？</p>
+            </div>
+
+            <button onclick="startQuiz()" class="btn-push w-full sm:w-2/3 bg-gradient-to-r from-orange-400 to-amber-500 hover:from-orange-500 hover:to-amber-600 text-white font-black text-xl sm:text-2xl py-4 px-8 rounded-full">
+                クイズをはじめる！ 🚀
+            </button>
+        </section>
+
+        <!-- 2. クイズ画面 -->
+        <section id="quiz-screen" class="hidden space-y-6">
+            <!-- 進捗バーと問題番号 -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-sm sm:text-base font-bold text-cyan-800">
+                    <span id="question-number" class="bg-cyan-100 px-3 py-1 rounded-full">だい 1 もん / 10もん</span>
+                    <span id="current-score" class="text-orange-600">いまのせいかい：0もん</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div id="progress-bar" class="bg-cyan-500 h-3 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- 問題文カード -->
+            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-6 min-h-[160px] flex flex-col justify-center items-center text-center shadow-inner">
+                <div id="question-icon" class="text-4xl mb-3">🐟</div>
+                <p id="question-text" class="text-xl sm:text-2xl font-bold leading-relaxed text-slate-800">
+                    ここに問題文が表示されます。
+                </p>
+            </div>
+
+            <!-- ◯✕ボタン -->
+            <div id="answer-buttons" class="grid grid-cols-2 gap-4 sm:gap-6 pt-2">
+                <button onclick="checkAnswer(true)" class="btn-push bg-rose-500 hover:bg-rose-600 text-white rounded-2xl py-6 flex flex-col items-center justify-center border-b-4 border-rose-700">
+                    <span class="text-5xl sm:text-6xl font-black leading-none mb-1">◯</span>
+                    <span class="text-lg sm:text-xl font-bold">そう思う！</span>
+                </button>
+                <button onclick="checkAnswer(false)" class="btn-push bg-blue-500 hover:bg-blue-600 text-white rounded-2xl py-6 flex flex-col items-center justify-center border-b-4 border-blue-700">
+                    <span class="text-5xl sm:text-6xl font-black leading-none mb-1">✕</span>
+                    <span class="text-lg sm:text-xl font-bold">ちがう！</span>
+                </button>
+            </div>
+
+            <!-- 解説エリア（回答後に表示） -->
+            <div id="explanation-box" class="hidden animate-pop bg-amber-50 border-4 border-amber-400 rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-center space-x-3">
+                    <span id="judge-badge" class="text-2xl sm:text-3xl font-black px-4 py-1 rounded-full text-white">せいかい！🎉</span>
+                    <span id="correct-answer-text" class="text-lg sm:text-xl font-bold text-slate-700">こたえ：◯</span>
+                </div>
+                <p id="explanation-text" class="text-base sm:text-lg leading-relaxed text-slate-800 bg-white p-4 rounded-xl border border-amber-200">
+                    ここに解説が入ります。
+                </p>
+                <div class="text-center">
+                    <button id="next-btn" onclick="nextQuestion()" class="btn-push bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg sm:text-xl py-3 px-10 rounded-full">
+                        つぎの問題へ ➔
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 結果発表画面 -->
+        <section id="result-screen" class="hidden text-center space-y-6 animate-pop">
+            <div class="bg-gradient-to-b from-amber-100 to-yellow-50 border-4 border-amber-400 rounded-3xl p-6 space-y-4">
+                <p class="text-lg sm:text-xl font-bold text-amber-800">クイズしゅうりょう！キミのけっかは…</p>
+                
+                <div class="py-2">
+                    <span class="text-5xl sm:text-7xl font-black text-orange-600" id="final-score">10</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-slate-700">もん せいかい！ / 10もん中</span>
+                </div>
+
+                <!-- 正解数に応じた称号バッジ -->
+                <div class="inline-block bg-white border-2 border-orange-400 px-6 py-2 rounded-full shadow-sm">
+                    <span class="text-sm font-bold text-orange-500 block">キミのしょうごう</span>
+                    <span id="rank-title" class="text-xl sm:text-2xl font-black text-cyan-700">伝説のうみマスター！</span>
+                </div>
+
+                <!-- 正解数に応じた一言メッセージ -->
+                <div class="bg-white/90 p-5 rounded-2xl border border-amber-300 text-left sm:text-center">
+                    <p id="rank-comment" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                        すごい！全問せいかいだね！
+                    </p>
+                </div>
+            </div>
+
+            <!-- まとめメモ（学びのふりかえり） -->
+            <div class="bg-cyan-50 border-2 border-cyan-200 rounded-2xl p-4 text-left text-sm sm:text-base space-y-1">
+                <p class="font-black text-cyan-800 text-center mb-2">📝 今日のまとめ：ぼくたち・わたしたちにできること</p>
+                <p>✅ スーパーや魚屋さんで、めずらしい魚も見てみよう！</p>
+                <p>✅ 魚をのこさず「いただきます」「ごちそうさま」をして食べよう！</p>
+                <p>✅ おうちの人にも「未利用魚（みりようぎょ）」のことを教えてあげよう！</p>
+            </div>
+
+            <button onclick="resetQuiz()" class="btn-push w-full sm:w-2/3 bg-cyan-500 hover:bg-cyan-600 text-white font-black text-xl py-4 px-8 rounded-full">
+                もういちど チャレンジする 🔄
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // クイズデータ（添付PDFの全10問の内容を◯✕問題として完全網羅）
+        // ==========================================
+        const quizData = [
+            {
+                icon: "🐟",
+                question: "食べられるのに、大きさや名前の知られなさなどが理由で市場に出回らない魚のことを「未利用魚（不利用魚）」という。",
+                answer: true,
+                explanation: "こたえは【◯】！おいしく食べられるのに、いろいろな理由で活用（かつよう）されていない魚のことを「未利用魚（みりようぎょ）」や「不利用魚（ふりようぎょ）」と呼ぶんだよ。"
+            },
+            {
+                icon: "📊",
+                question: "日本でとれる魚全体のうち、未利用魚がしめる割合（わりあい）は、ほんの少しの「約1割（10パーセント）」くらいである。",
+                answer: false,
+                explanation: "こたえは【✕】！じつは、日本で水あげされる魚の「約3〜4割（30〜40パーセント）」もの魚が、未利用魚になっていると言われているんだ。とっても多いよね！"
+            },
+            {
+                icon: "😋",
+                question: "未利用魚は、味がまずいからお店で売られていない。",
+                answer: false,
+                explanation: "こたえは【✕】！未利用魚の中には、みんながよく知っている高級魚（こうきゅうぎょ）に負けないくらい、とってもおいしい魚がたくさんあるんだよ！"
+            },
+            {
+                icon: "🏪",
+                question: "未利用魚がスーパーに並びにくい一番の理由は、「毎日同じ数をそろえるのがむずかしいから」である。",
+                answer: true,
+                explanation: "こたえは【◯】！スーパーでは「毎日決まった数」を安定してお店に並べる必要があるため、とれる日や数がバラバラな魚は売りにくいんだ。"
+            },
+            {
+                icon: "🎣",
+                question: "ねらっていた魚とは別の魚が、たまたま一緒にあみにかかってしまうことを「養殖（ようしょく）」という。",
+                answer: false,
+                explanation: "こたえは【✕】！正しくは「混獲（こんかく）」というよ！定置網（ていちあみ）などの漁では、いろいろな種類の魚が混ざってとれるんだ。"
+            },
+            {
+                icon: "🌱",
+                question: "未利用魚は、これまで人間の食べ物ではなく、魚のえさや畑の肥料（ひりょう）にされることが多かった。",
+                answer: true,
+                explanation: "こたえは【◯】！せっかくつかまえた魚なのに、これまでは飼料（えさ）や肥料に加工されたり、そのまま廃棄（はいき）されたりしていたんだ。"
+            },
+            {
+                icon: "🦌",
+                question: "近年、未利用魚をポジティブ（前向き）なイメージで呼ぶために使われ始めたニックネームは「シージビエ」である。",
+                answer: true,
+                explanation: "こたえは【◯】！山の野生のお肉を「ジビエ」と呼ぶことになぞらえて、「海のジビエ＝シージビエ」というステキな愛称（あいしょう）で呼ばれているよ！"
+            },
+            {
+                icon: "✨",
+                question: "水産庁（すいさんちょう）が未利用魚の魅力（みりょく）を広めるために始めたプロジェクトの名前は「魅了ギョ・プロジェクト」である。",
+                answer: true,
+                explanation: "こたえは【◯】！「未利用魚（みりようぎょ）」を「魅了する魚（魅了ギョ）」に変えて、みんなに好きになってもらうための取り組みだよ！"
+            },
+            {
+                icon: "📏",
+                question: "同じ種類の魚でも、サイズが小さすぎたり大きすぎたりして箱に入らず売れない魚のことを「規格外（きかくがい）」という。",
+                answer: true,
+                explanation: "こたえは【◯】！決められた大きさの箱に入らなかったり、工場で加工する機械に合わなかったりする魚は「規格外」になって売れないことがあるんだ。"
+            },
+            {
+                icon: "⏱️",
+                question: "鮮度（せんど）が落ちるのが早すぎて遠くの町まで運べない魚は、未利用魚になりやすい。",
+                answer: true,
+                explanation: "こたえは【◯】！とれた港の近くでしか食べられない「地魚（じざかな）」の多くもこれにあたるよ。だからこそ、その土地で大切に食べることが大事なんだね！"
+            }
+        ];
+
+        // ゲームの状態管理変数
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // DOM要素の取得
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const questionNumberEl = document.getElementById('question-number');
+        const currentScoreEl = document.getElementById('current-score');
+        const progressBarEl = document.getElementById('progress-bar');
+        const questionIconEl = document.getElementById('question-icon');
+        const questionTextEl = document.getElementById('question-text');
+
+        const answerButtonsEl = document.getElementById('answer-buttons');
+        const explanationBoxEl = document.getElementById('explanation-box');
+        const judgeBadgeEl = document.getElementById('judge-badge');
+        const correctAnswerTextEl = document.getElementById('correct-answer-text');
+        const explanationTextEl = document.getElementById('explanation-text');
+        const nextBtnEl = document.getElementById('next-btn');
+
+        // 背景の泡を生成する関数
+        function createBubbles() {
+            const container = document.getElementById('bubbles-container');
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 30 + 10;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.animationDuration = `${Math.random() * 8 + 6}s`;
+                bubble.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(bubble);
+            }
+        }
+
+        // クイズ開始処理
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            showQuestion();
+        }
+
+        // 問題表示処理
+        function showQuestion() {
+            isAnswered = false;
+            const currentQuiz = quizData[currentQuestionIndex];
+
+            // UIのリセットと更新
+            questionNumberEl.textContent = `だい ${currentQuestionIndex + 1} もん / ${quizData.length}もん`;
+            currentScoreEl.textContent = `いまのせいかい：${score}もん`;
+            progressBarEl.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+
+            questionIconEl.textContent = currentQuiz.icon;
+            questionTextEl.textContent = currentQuiz.question;
+
+            // ボタン表示、解説非表示
+            answerButtonsEl.classList.remove('hidden');
+            explanationBoxEl.classList.add('hidden');
+
+            // 最後の問題ならボタンの文字を変更
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtnEl.textContent = "けっかを見る！ 🏆";
+            } else {
+                nextBtnEl.textContent = "つぎの問題へ ➔";
+            }
+        }
+
+        // 回答チェック処理
+        function checkAnswer(userChoice) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentQuiz = quizData[currentQuestionIndex];
+            const isCorrect = (userChoice === currentQuiz.answer);
+
+            if (isCorrect) {
+                score++;
+                currentScoreEl.textContent = `いまのせいかい：${score}もん`;
+                judgeBadgeEl.textContent = "せいかい！🎉";
+                judgeBadgeEl.className = "text-2xl sm:text-3xl font-black px-5 py-1 rounded-full text-white bg-rose-500 shadow";
+            } else {
+                judgeBadgeEl.textContent = "ざんねん…！💦";
+                judgeBadgeEl.className = "text-2xl sm:text-3xl font-black px-5 py-1 rounded-full text-white bg-blue-500 shadow";
+            }
+
+            correctAnswerTextEl.textContent = `せいかいは【 ${currentQuiz.answer ? "◯" : "✕"} 】`;
+            explanationTextEl.textContent = currentQuiz.explanation;
+
+            // 回答ボタンを隠して解説を表示
+            answerButtonsEl.classList.add('hidden');
+            explanationBoxEl.classList.remove('hidden');
+        }
+
+        // 次の問題へ進む処理
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 結果発表処理（正解数によって一言コメントを変更）
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            const rankTitleEl = document.getElementById('rank-title');
+            const rankCommentEl = document.getElementById('rank-comment');
+
+            if (score === 10) {
+                rankTitleEl.textContent = "👑 伝説のうみ博士（はかせ）！";
+                rankCommentEl.textContent = "パーフェクト達成（たっせい）！すごい！！キミはもう未利用魚のマスターだね！ぜひおうちの人やお友だちにも、海の魚のひみつを教えてあげてね！";
+            } else if (score >= 8) {
+                rankTitleEl.textContent = "🐬 うみのヒーロー！";
+                rankCommentEl.textContent = "とってもすばらしい成績（せいせき）！未利用魚のことをしっかり理解できているね。スーパーや魚屋さんに行ったら、めずらしい魚がいないか探してみよう！";
+            } else if (score >= 5) {
+                rankTitleEl.textContent = "🐠 おさかな探検隊（たんけんたい）！";
+                rankCommentEl.textContent = "よくがんばったね！これまで知らなかった魚のひみつがたくさん見つかったかな？まちがえた問題をふりかえって、次は全問せいかいをめざそう！";
+            } else {
+                rankTitleEl.textContent = "🥚 たまごのうみ見習い！";
+                rankCommentEl.textContent = "チャレンジしてくれてありがとう！未利用魚は大人でも知らない人が多いむずかしいテーマなんだ。解説を読んで、もう一度チャレンジするときっと高得点がとれるよ！";
+            }
+        }
+
+        // リセット処理
+        function resetQuiz() {
+            startQuiz();
+        }
+
+        // 初期化時に泡を発生させる
+        window.onload = function() {
+            createBubbles();
+        };
+    </script>
+</body>
+</html>
